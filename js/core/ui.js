@@ -17,15 +17,38 @@ export const ICONO = {
 };
 
 let reloj;
-export function aviso(t) {
-  const a = $('#aviso'); a.textContent = t; a.classList.add('ver');
-  clearTimeout(reloj); reloj = setTimeout(() => a.classList.remove('ver'), 3200);
+export function aviso(t, tipo = '') {
+  const a = $('#aviso'); a.textContent = t; a.className = 'ver ' + tipo;
+  clearTimeout(reloj); reloj = setTimeout(() => a.classList.remove('ver'), tipo ? 4500 : 3200);
+}
+
+// ---------- Historial: el botón «atrás» del teléfono cierra la hoja abierta o vuelve a la sección anterior.
+// history.back() es asíncrono: mientras espera, las entradas nuevas se guardan en cola.
+let pendiente = false;
+const cola = [];
+export function apilar(estado) {
+  try { if (pendiente) cola.push(estado); else history.pushState(estado, ''); } catch { /* el marco no permite historial */ }
+}
+function retroceder() {
+  try { if (history.state?.hoja && !pendiente) { pendiente = true; history.back(); } } catch { /* sin historial */ }
+}
+export function alVolver(fn) {
+  addEventListener('popstate', e => {
+    const h = $('#hoja');
+    if (pendiente) { pendiente = false; for (const s of cola.splice(0)) if (!s.hoja || h.open) history.pushState(s, ''); return; }
+    const s = e.state || {};
+    if (h.open) h.close();
+    else if (s.hoja) history.replaceState({ ...s, hoja: false }, '');
+    fn(s);
+  });
 }
 
 // Hoja inferior única (elemento <dialog>): una a la vez.
 export function abrirHoja(html, clase = '') {
   const h = $('#hoja'); h.className = clase; h.innerHTML = html;
-  if (!h.open) h.showModal();
+  if (!h.open) { h.showModal(); apilar({ ...(history.state || {}), hoja: true }); }
   h.scrollTop = 0;
 }
-export const cerrarHoja = () => { const h = $('#hoja'); if (h.open) h.close(); };
+export const cerrarHoja = () => { const h = $('#hoja'); if (h.open) { h.close(); retroceder(); } };
+// Si la hoja se cierra por otra vía (gesto del sistema, tecla Esc), también se limpia el historial.
+export const vigilarHoja = () => $('#hoja').addEventListener('close', retroceder);

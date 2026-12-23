@@ -21,7 +21,8 @@ export function vistaHabitos(v) {
       return `<button class="punto7" data-a="habito" data-id="${esc(h.id)}" data-v="${k}" aria-pressed="${ok}" aria-label="${esc(h.nombre)}, ${fechaLarga(k)}"><i>${ICONO.ok}</i></button>`; }).join('')}</div>`).join('')}</div>
     <p class="nota">Lo que marcas en tu rutina aparece aquí solo. Toca un nombre para ver su mes.</p></section>
   <section><h2>Reducir</h2><ul class="lista">${menos.map(h => { const l = registrosEn(rango(hoy, 30), r => r.hab === h.id), si = l.filter(r => r.tipo === 'impulso').length, no = l.length - si;
-    return `<li><button data-a="calendario" data-id="${esc(h.id)}"><b>${esc(h.nombre)}</b><span>${l.length ? `En 30 días: ${si} ${si === 1 ? 'impulso superado' : 'impulsos superados'}, ${no} ${no === 1 ? 'recaída' : 'recaídas'}` : 'Sin registros en 30 días'}</span></button></li>`; }).join('')}</ul>
+    const lim = limpios(h, rango(hoy, 30));
+    return `<li><button data-a="calendario" data-id="${esc(h.id)}"><b>${esc(h.nombre)}</b><span>${lim} ${lim === 1 ? 'día limpio' : 'días limpios'} en 30 días${l.length ? `. ${si} ${si === 1 ? 'impulso superado' : 'impulsos superados'}, ${no} ${no === 1 ? 'recaída' : 'recaídas'}` : ''}</span></button></li>`; }).join('')}</ul><p class="nota">Toca una conducta para abrir su calendario y marcar los días.</p>
     <button class="bot sec sep" data-a="editar-habitos">Editar hábitos</button></section>
   <section><h2>Estadísticas</h2>${estadisticas(v.periodo)}</section>
   <section><h2>Historial</h2>${historial()}</section>`;
@@ -78,15 +79,26 @@ export function hojaRegistrar({ id, tipo, hab }) {
 export function hojaCalendario(id, mes) {
   const h = habito(id), [a, m] = mes.split('-').map(Number), n = new Date(a, m, 0).getDate(), hueco = (new Date(a, m - 1, 1).getDay() + 6) % 7, hoy = clave();
   const pas = d => { const x = new Date(a, m - 1 + d, 1, 12); return clave(x).slice(0, 7); };
-  const celda = i => { const k = `${mes}-${String(i).padStart(2, '0')}`; let c = '', t = 'sin registro', s = '';
-    if (h.tipo === 'construir') { if (habitoHecho(h, k)) { c = 'si'; t = 'cumplido'; s = ICONO.ok; } }
-    else { const l = E.registros.filter(r => r.hab === id && r.t.startsWith(k)), re = l.filter(r => r.tipo === 'tropiezo').length; if (re) { c = 'no'; t = `${re} recaída`; s = re; } else if (l.length) { c = 'si'; t = 'impulso superado'; s = ICONO.ok; } }
-    return `<li class="${c} ${k === hoy ? 'hoy' : ''} ${k > hoy ? 'luego' : ''}" aria-label="${i}: ${t}"><span>${i}</span><em>${s}</em></li>`; };
+  const celda = i => { const k = `${mes}-${String(i).padStart(2, '0')}`, [c, t, s] = estadoCelda(h, k);
+    return `<li class="${c} ${k === hoy ? 'hoy' : ''}"><button data-a="marcar-dia" data-id="${esc(id)}" data-v="${k}" aria-label="${i}: ${t}" ${k > hoy ? 'disabled' : ''}><span>${i}</span><em>${s}</em></button></li>`; };
   const tit = new Date(a, m - 1, 1).toLocaleDateString('es-EC', { month: 'long', year: 'numeric' });
   return `${cerrar}<h2>${esc(h.nombre)}</h2><div class="fecha"><button class="ico" data-a="mes" data-id="${esc(id)}" data-v="${pas(-1)}" aria-label="Mes anterior">${ICONO.atras}</button><p><b>${tit}</b></p><button class="ico" data-a="mes" data-id="${esc(id)}" data-v="${pas(1)}" aria-label="Mes siguiente" ${mes >= hoy.slice(0, 7) ? 'disabled' : ''}>${ICONO.adelante}</button></div>
   <div class="cal7">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<span>${x}</span>`).join('')}</div><ul class="cal">${'<li class="nada"></li>'.repeat(hueco)}${Array.from({ length: n }, (_, i) => celda(i + 1)).join('')}</ul>
-  <p class="nota">${h.tipo === 'construir' ? 'La marca indica un día cumplido.' : 'La marca indica un impulso superado. El número, recaídas de ese día. Un día vacío es un día sin registro, no un resultado.'}</p>`;
+  <p class="nota">${h.tipo === 'construir' ? 'Toca un día para marcarlo como cumplido o quitar la marca.' : 'Toca un día para cambiarlo: limpio, recaída o sin marcar. Un día vacío es un día sin registro, no un resultado.'}</p>
+  ${h.tipo === 'reducir' ? '<ul class="leyenda"><li><i class="si"></i>Día limpio o impulso superado</li><li><i class="no"></i>Recaída</li></ul>' : ''}`;
 }
+
+// Una marca manual del calendario manda sobre lo que se deduce de los registros.
+export function estadoCelda(h, k) {
+  if (h.tipo === 'construir') return habitoHecho(h, k) ? ['si', 'cumplido', ICONO.ok] : ['', 'sin marcar', ''];
+  const m = dia(k).reducir[h.id];
+  if (m === 'limpio') return ['si', 'día limpio', ICONO.ok];
+  if (m === 'recaida') return ['no', 'recaída', '✕'];
+  const l = E.registros.filter(r => r.hab === h.id && r.t.startsWith(k)), re = l.filter(r => r.tipo === 'tropiezo').length;
+  if (re) return ['no', `${re} ${re === 1 ? 'recaída' : 'recaídas'}`, re];
+  return l.length ? ['si', 'impulso superado', ICONO.ok] : ['', 'sin registro', ''];
+}
+export const limpios = (h, dias) => dias.filter(k => estadoCelda(h, k)[0] === 'si').length;
 
 export const hojaHabitos = () => `${cerrar}<h2>Editar hábitos</h2><p>Quitar uno conserva su historial.</p>
   <ul class="edit">${E.habitos.map(h => `<li><p><b>${esc(h.nombre)}</b><span>${h.tipo === 'construir' ? 'Construir' : 'Reducir'}</span></p><button class="ico" data-a="quitar-habito" data-id="${esc(h.id)}" aria-label="Quitar ${esc(h.nombre)}">${ICONO.cerrar}</button></li>`).join('')}</ul>

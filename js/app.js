@@ -2,8 +2,12 @@
 import { E, cargar, guardarGeneral, dia, cambiarDia, actividadesDe, siguiente, porDelante, detalle, perfilNuevo, exportar, validar, restaurar, borrarTodo } from './core/estado.js';
 import { clave, horaActual, aMinutos, aHora, TIPOS } from './core/fechas.js';
 import { hayRiesgo } from './core/seguridad.js';
-import { $, aviso, abrirHoja, cerrarHoja, ICONO } from './core/ui.js';
-import { vistaHoy } from './views/hoy.js';
+import { $, aviso, abrirHoja, cerrarHoja, ICONO, apilar, alVolver, vigilarHoja } from './core/ui.js';
+import { aplicarTema } from './core/tema.js';
+import { experiencia } from './core/sistema.js';
+import { MINIMO } from './data/preguntas.js';
+import { hojaSistema, hojaEstudio, hojaMotivacion } from './views/sistema.js';
+import { vistaHoy, versiculoDe, contador } from './views/hoy.js';
 import { vistaRutina, hojaDetalle, hojaLista, hojaEditar, hojaGuia } from './views/rutina.js';
 import { vistaAyuda, hojaCrisis } from './views/ayuda.js';
 import { vistaAjustes, vistaBienvenida } from './views/ajustes.js';
@@ -24,8 +28,20 @@ function pintar(arriba = false) {
   $('#nav').innerHTML = listo ? Object.entries(TABS).map(([t, n]) => `<button data-a="tab" data-v="${t}" ${t === tab ? 'aria-current="page"' : ''}>${ICONO[t]}<span>${n}</span></button>`).join('') : '';
   if (arriba) scrollTo(0, 0);
   pintarFotos();
+  if (listo) subirNivel();
 }
-const ir = t => { tab = t; pintar(true); };
+const ir = t => { if (t === tab) return pintar(true); tab = t; apilar({ tab: t }); pintar(true); };
+// El botón «atrás» vuelve a la sección anterior. ui.js ya cerró la hoja si había una abierta.
+alVolver(s => { const t = s.tab || 'hoy'; if (t !== tab && E.perfil) { tab = t; pintar(true); } });
+vigilarHoja();
+
+// Aviso al subir de nivel. El nivel visto se guarda para no repetirlo.
+let nivelPrevio = null;
+function subirNivel() {
+  const n = experiencia().nivel;
+  if (nivelPrevio == null) { nivelPrevio = Math.max(n, E.perfil.nivelVisto || 1); if (n > (E.perfil.nivelVisto || 1)) { E.perfil.nivelVisto = n; seguro(guardarGeneral('perfil')); } return; }
+  if (n > nivelPrevio) { nivelPrevio = n; E.perfil.nivelVisto = n; seguro(guardarGeneral('perfil')); aviso(`Sistema: subiste al nivel ${n}.`, 'nivel'); }
+}
 
 // ---------- Texto libre: guarda y revisa señales de riesgo ----------
 const avisadas = new Set();
@@ -38,6 +54,12 @@ const borrador = {};
 function escribir(el) {
   const c = el.dataset.c, b = borrador[c] ||= { k: hoyVisto };
   b.v = el.value; clearTimeout(b.t); b.t = setTimeout(() => fijar(c), 500);
+  if (c === 'nota') {
+    const o = $('#contador'), listo = el.value.trim().length >= MINIMO;
+    if (o) { o.textContent = contador(el.value); o.classList.toggle('listo', listo); }
+    // Al completar la entrada se marca sola la actividad de cierre del día, si toca.
+    if (listo && !dia(b.k).hechas.cierre && actividadesDe(b.k).some(a => a.id === 'cierre')) seguro(cambiarDia(b.k, d => { d.hechas.cierre = { hora: horaActual(), corta: false }; }));
+  }
 }
 function fijar(c) {
   const b = borrador[c]; if (!b) return; clearTimeout(b.t); delete borrador[c];
@@ -51,7 +73,8 @@ const seguro = p => p.catch(() => aviso('No se pudo guardar. Revisa el espacio d
 
 // ---------- Rutina ----------
 const cambiar = (k, fn) => { seguro(cambiarDia(k, fn)); pintar(); };
-const marcar = (k, id, corta = false) => cambiar(k, d => { d.hechas[id] = { hora: horaActual(), corta }; delete d.omitidas[id]; });
+// El aviso va antes de repintar: si se sube de nivel, ese aviso lo reemplaza.
+const marcar = (k, id, corta = false) => { aviso(`Misión cumplida. +${corta ? 6 : 10} XP`); cambiar(k, d => { d.hechas[id] = { hora: horaActual(), corta }; delete d.omitidas[id]; }); };
 function guia() {
   pararReloj(); const a = siguiente(hoyVisto);
   if (!a) { cerrarHoja(); aviso('No queda nada más por hoy.'); return; }
@@ -120,12 +143,15 @@ const ACCIONES = {
     cambiar(hoyVisto, d => { d.pospuestas[i] = aHora(m); }); guia(); aviso(`Movida a las ${aHora(m)}.`);
   },
   cerrar: cerrarHoja,
+  sistema: () => abrirHoja(hojaSistema(), 'sis'), estudio: () => abrirHoja(hojaEstudio(versiculoDe(hoyVisto))), motivacion: () => abrirHoja(hojaMotivacion()),
+  tema: b => { E.perfil.tema = b.dataset.v; aplicarTema(E.perfil); seguro(guardarGeneral('perfil')); pintar(); },
+  letra: b => { E.perfil.letra = b.dataset.v; aplicarTema(E.perfil); seguro(guardarGeneral('perfil')); pintar(); },
   'quitar-contacto': b => { E.contactos.splice(+b.dataset.v, 1); seguro(guardarGeneral('contactos')); pintar(); },
   'copiar-mensaje': () => alPortapapeles($('#hoja').open ? $('#hoja #mensaje').textContent : $('#mensaje').textContent, 'Mensaje copiado. Envíaselo a alguien.'),
   exportar: descargar,
   copiar: async () => { if (await alPortapapeles(await exportar(), 'Copiado. Pégalo en un lugar privado.')) { await fechaCopia(); pintar(); } },
   instalar: async () => { instalador?.prompt(); await instalador?.userChoice; instalador = null; pintar(); },
-  borrar: async b => { if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = 'Toca otra vez para confirmar'; return; } await borrarTodo(); tab = 'hoy'; pintar(true); },
+  borrar: async b => { if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = 'Toca otra vez para confirmar'; return; } await borrarTodo(); aplicarTema({}); nivelPrevio = null; tab = 'hoy'; pintar(true); },
 };
 // Tras editar la rutina se vuelve a guardar el plan de hoy, si el día ya tiene registro.
 const refrescarPlan = () => { if (E.dias[hoyVisto]) seguro(cambiarDia(hoyVisto, () => {})); };
@@ -135,7 +161,7 @@ const FORMULARIOS = {
   bienvenida: async f => { E.perfil = perfilNuevo(f.nombre.value.trim(), f.inicio.value); if (!E.perfil.nombre) { E.perfil = null; throw Error('Escribe un nombre.'); } await Promise.all(['perfil', 'actividades', 'contactos'].map(guardarGeneral)); navigator.storage?.persist?.().catch(() => {}); ir('hoy'); },
   perfil: async f => { const n = f.nombre.value.trim(); if (!n) throw Error('Escribe un nombre.'); Object.assign(E.perfil, { nombre: n, inicio: f.inicio.value }); await guardarGeneral('perfil'); aviso('Cambios guardados.'); },
   contacto: async f => { const telefono = f.telefono.value.trim(), nombre = f.nombre.value.trim(); if (!nombre || telefono.replace(/\D/g, '').length < 7) throw Error('Revisa el nombre y el número.'); E.contactos.push({ nombre, telefono }); await guardarGeneral('contactos'); pintar(); aviso('Contacto guardado.'); },
-  importar: async f => { const texto = f.archivo.files[0] ? await f.archivo.files[0].text() : f.texto.value; if (!texto.trim()) throw Error('Elige un archivo o pega el texto.'); await restaurar(validar(texto)); fecha = clave(); ir('hoy'); aviso('Copia restaurada.'); },
+  importar: async f => { const texto = f.archivo.files[0] ? await f.archivo.files[0].text() : f.texto.value; if (!texto.trim()) throw Error('Elige un archivo o pega el texto.'); await restaurar(validar(texto)); aplicarTema(E.perfil); nivelPrevio = null; fecha = clave(); ir('hoy'); aviso('Copia restaurada.'); },
   actividad: async f => {
     const d = new FormData(f), dias = d.getAll('dias').map(Number), modos = d.getAll('modos'), titulo = d.get('titulo').trim(), horas = {};
     for (const t in TIPOS) horas[t] = d.get('h-' + t) || null;
@@ -182,6 +208,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = 
 arrancar();
 async function arrancar() {
   try { await cargar(); } catch { aviso('No se pudieron leer tus datos. Cierra la app y vuelve a abrirla.'); return; }
+  aplicarTema(E.perfil || {});
+  try { history.replaceState({ tab }, ''); } catch { /* sin historial */ }
   pintar();
   if ('serviceWorker' in navigator && !window.claude && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

@@ -36,6 +36,7 @@ Al publicar cambios, sube el número de `VERSION` en `sw.js`.
 - [x] 2. Dashboard y rutina diaria. Se adelantaron: ayuda en crisis, copias de seguridad, instalación y uso sin conexión
 - [x] 3. Hábitos, impulsos, historial y estadísticas
 - [x] 4. Entrenamiento, nutrición y evolución física
+- [x] Actualización: colores y tipografías, botón atrás, Sistema de niveles, calendario de hábitos editable, nuevo logo, motivación, estudio bíblico ampliado y diario guiado
 - [ ] 5. Mente y estudio
 - [ ] 6. Espíritu y estudio bíblico
 - [ ] 7. El consejo del sabio y diario
@@ -44,4 +45,4 @@ Al publicar cambios, sube el número de `VERSION` en `sw.js`.
 ## Límites
 
 Las fotos no entran en la copia de seguridad. Las kilocalorías son un punto de partida (Mifflin-St Jeor × 1,8 + 250) que se corrige con tu peso.
-La detección de riesgo busca frases conocidas y puede equivocarse. No es una evaluación ni avisa a nadie. El texto bíblico es Reina-Valera 1909, de dominio público. La letra es Schibsted Grotesk, con licencia OFL.
+La detección de riesgo busca frases conocidas y puede equivocarse. No es una evaluación ni avisa a nadie. El texto bíblico es Reina-Valera 1909, de dominio público. Las letras son Schibsted Grotesk, Rajdhani, Atkinson Hyperlegible y Nunito, todas con licencia OFL. Las frases de motivación son originales de la app.

@@ -43,7 +43,7 @@ export const guardarGeneral = k => db.guardar('general', k, copia(E[k]));
 
 // ---------- Días ----------
 export function dia(k = clave()) {
-  return { modo: 'completo', hechas: {}, pospuestas: {}, omitidas: {}, objetivo: '', objetivoHecho: false, animo: null, nota: '', habitos: {}, agua: 0, sueno: null, ...E.dias[k] };
+  return { modo: 'completo', hechas: {}, pospuestas: {}, omitidas: {}, objetivo: '', objetivoHecho: false, animo: null, nota: '', habitos: {}, reducir: {}, agua: 0, sueno: null, ...E.dias[k] };
 }
 
 // Actividades que tocan en una fecha, ordenadas por hora.
@@ -88,7 +88,7 @@ export const porDelante = k => { const ahora = aMinutos(horaActual()) - 45; retu
 export const siguiente = k => porDelante(k)[0];
 
 // ---------- Constancia ----------
-export const diaActivo = k => { const d = E.dias[k]; return (!!d && (Object.keys(d.hechas).length > 0 || d.animo != null || d.objetivoHecho || Object.values(d.habitos || {}).some(Boolean) || !!d.sueno)) || E.registros.some(r => r.t.startsWith(k)); };
+export const diaActivo = k => { const d = E.dias[k]; return (!!d && (Object.keys(d.hechas).length > 0 || d.animo != null || d.objetivoHecho || Object.values(d.habitos || {}).some(Boolean) || Object.keys(d.reducir || {}).length > 0 || !!d.sueno || !!(d.nota || '').trim())) || E.registros.some(r => r.t.startsWith(k)); };
 export const diasActivos = () => [...new Set([...Object.keys(E.dias), ...E.registros.map(r => r.t.slice(0, 10))])].filter(diaActivo).sort();
 
 // La racha perdona un día suelto. Solo termina tras dos días seguidos sin registro.
@@ -125,7 +125,7 @@ export function validar(texto) {
     Array.isArray(a.dias) && Array.isArray(a.modos) && Array.isArray(a.pasos) && esObjeto(a.horas) &&
     Object.values(a.horas).every(h => !h || HORA.test(h));
   const diaOk = ([k, d]) => /^\d{4}-\d\d-\d\d$/.test(k) && esObjeto(d) && d.modo in MODOS && esObjeto(d.hechas) &&
-    esObjeto(d.pospuestas) && esObjeto(d.omitidas) && (d.habitos === undefined || esObjeto(d.habitos)) && (!d.plan || Array.isArray(d.plan));
+    esObjeto(d.pospuestas) && esObjeto(d.omitidas) && (d.habitos === undefined || esObjeto(d.habitos)) && (d.reducir === undefined || esObjeto(d.reducir)) && (!d.plan || Array.isArray(d.plan));
   if (c?.app !== 'ermitano-2027' || !esObjeto(g) || !esObjeto(g.perfil) || !/^\d{4}-\d\d-\d\d$/.test(g.perfil.inicio) ||
     !Array.isArray(g.actividades) || !g.actividades.every(actOk) || !Array.isArray(g.contactos) ||
     !esObjeto(c.dias) || !Object.entries(c.dias).every(diaOk)) throw Error('Esa copia no es de esta app o está incompleta.');

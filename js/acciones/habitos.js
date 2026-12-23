@@ -13,6 +13,12 @@ export const accionesHabitos = ({ pintar, seguro, ver, ir, pararReloj }) => ({
   'borrar-registro': b => { if (!dosToques(b, 'Toca otra vez para borrarlo')) return; E.registros = E.registros.filter(r => r.id !== b.dataset.id); seguro(guardarGeneral('registros')); cerrarHoja(); pintar(); },
   habito: b => { const h = E.habitos.find(x => x.id === b.dataset.id), k = b.dataset.v, ok = !habitoHecho(h, k); seguro(cambiarDia(k, d => { d.habitos[h.id] = ok; })); pintar(); },
   calendario: b => abrirHoja(V.hojaCalendario(b.dataset.id, clave().slice(0, 7))), mes: b => abrirHoja(V.hojaCalendario(b.dataset.id, b.dataset.v)),
+  'marcar-dia': b => {
+    const h = E.habitos.find(x => x.id === b.dataset.id), k = b.dataset.v;
+    if (h.tipo === 'construir') seguro(cambiarDia(k, d => { d.habitos[h.id] = !habitoHecho(h, k); }));
+    else seguro(cambiarDia(k, d => { const m = d.reducir[h.id]; if (!m) d.reducir[h.id] = 'limpio'; else if (m === 'limpio') d.reducir[h.id] = 'recaida'; else delete d.reducir[h.id]; }));
+    abrirHoja(V.hojaCalendario(h.id, k.slice(0, 7))); pintar();
+  },
   periodo: b => { ver.periodo = +b.dataset.v; pintar(); },
   'editar-habitos': () => abrirHoja(V.hojaHabitos()),
   'quitar-habito': b => { E.habitos = E.habitos.filter(h => h.id !== b.dataset.id); seguro(guardarGeneral('habitos')); abrirHoja(V.hojaHabitos()); pintar(); },
