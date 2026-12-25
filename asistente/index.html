@@ -3,18 +3,31 @@
 <head>
 <meta charset="utf-8">
 <title>Mentor</title>
-<meta name="claude:search" content="Asistente de conversación personal en español con modos de mentor, profesor, programación, tareas y corrector. Funciona con un modelo local de Ollama o con la API de Claude. Tema oscuro violeta, pensado para el teléfono.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07060b">
+<meta name="claude:search" content="Asistente personal en español con interfaz holográfica tipo HUD: núcleo animado con anillos, panel de modos (mentor, consejo del sabio, estudio bíblico, programación, tareas, carrera, negocios y más) y chat. Funciona con un modelo local de Ollama o con la API de Claude.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02060c">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header><a href="../" class="volver" aria-label="Volver al Proyecto Ermitaño">‹</a><h1>Mentor</h1><button id="abrir-ajustes" class="ico" aria-label="Ajustes del asistente">⚙</button></header>
+<header>
+  <a href="../" class="ico" aria-label="Volver al Proyecto Ermitaño">‹</a>
+  <div class="titulo"><h1>MENTOR</h1><p id="estado">Iniciando sistemas…</p></div>
+  <button id="abrir-ajustes" class="ico" aria-label="Ajustes del asistente">⚙</button>
+</header>
+<section class="nucleo" aria-hidden="true">
+  <svg viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" class="a1"/><circle cx="100" cy="100" r="78" class="a2"/>
+    <circle cx="100" cy="100" r="64" class="a3"/><circle cx="100" cy="100" r="50" class="a4"/>
+    <g class="marcas"><line x1="186.0" y1="100.0" x2="174.0" y2="100.0"/><line x1="184.7" y1="114.9" x2="178.8" y2="113.9"/><line x1="180.8" y1="129.4" x2="175.2" y2="127.4"/><line x1="174.5" y1="143.0" x2="164.1" y2="137.0"/><line x1="165.9" y1="155.3" x2="161.3" y2="151.4"/><line x1="155.3" y1="165.9" x2="151.4" y2="161.3"/><line x1="143.0" y1="174.5" x2="137.0" y2="164.1"/><line x1="129.4" y1="180.8" x2="127.4" y2="175.2"/><line x1="114.9" y1="184.7" x2="113.9" y2="178.8"/><line x1="100.0" y1="186.0" x2="100.0" y2="174.0"/><line x1="85.1" y1="184.7" x2="86.1" y2="178.8"/><line x1="70.6" y1="180.8" x2="72.6" y2="175.2"/><line x1="57.0" y1="174.5" x2="63.0" y2="164.1"/><line x1="44.7" y1="165.9" x2="48.6" y2="161.3"/><line x1="34.1" y1="155.3" x2="38.7" y2="151.4"/><line x1="25.5" y1="143.0" x2="35.9" y2="137.0"/><line x1="19.2" y1="129.4" x2="24.8" y2="127.4"/><line x1="15.3" y1="114.9" x2="21.2" y2="113.9"/><line x1="14.0" y1="100.0" x2="26.0" y2="100.0"/><line x1="15.3" y1="85.1" x2="21.2" y2="86.1"/><line x1="19.2" y1="70.6" x2="24.8" y2="72.6"/><line x1="25.5" y1="57.0" x2="35.9" y2="63.0"/><line x1="34.1" y1="44.7" x2="38.7" y2="48.6"/><line x1="44.7" y1="34.1" x2="48.6" y2="38.7"/><line x1="57.0" y1="25.5" x2="63.0" y2="35.9"/><line x1="70.6" y1="19.2" x2="72.6" y2="24.8"/><line x1="85.1" y1="15.3" x2="86.1" y2="21.2"/><line x1="100.0" y1="14.0" x2="100.0" y2="26.0"/><line x1="114.9" y1="15.3" x2="113.9" y2="21.2"/><line x1="129.4" y1="19.2" x2="127.4" y2="24.8"/><line x1="143.0" y1="25.5" x2="137.0" y2="35.9"/><line x1="155.3" y1="34.1" x2="151.4" y2="38.7"/><line x1="165.9" y1="44.7" x2="161.3" y2="48.6"/><line x1="174.5" y1="57.0" x2="164.1" y2="63.0"/><line x1="180.8" y1="70.6" x2="175.2" y2="72.6"/><line x1="184.7" y1="85.1" x2="178.8" y2="86.1"/></g>
+    <circle cx="100" cy="100" r="30" class="centro"/><circle cx="100" cy="100" r="16" class="brillo"/>
+  </svg>
+  <p id="modo-nombre"></p>
+</section>
 <nav id="modos" aria-label="Modo"></nav>
 <main id="chat" aria-live="polite"></main>
-<form id="enviar"><textarea id="texto" rows="1" placeholder="Escribe aquí…" aria-label="Mensaje"></textarea><button class="bot" id="boton">Enviar</button></form>
+<form id="enviar"><textarea id="texto" rows="1" placeholder="Escribe tu orden…" aria-label="Mensaje"></textarea><button class="bot" id="boton">Enviar</button></form>
 <dialog id="ajustes">
-  <h2>Cómo responde Mentor</h2>
+  <h2>Configuración</h2>
   <form id="form-ajustes">
     <fieldset><legend>Motor</legend>
       <label class="op"><input type="radio" name="motor" value="ollama"> <span><b>Ollama en tu PC</b> Gratis y privado. Solo funciona en la compu donde corre Ollama.</span></label>
@@ -23,11 +36,11 @@
     <div id="cfg-ollama"><label>Dirección de Ollama<input name="url" value="http://localhost:11434"></label><label>Modelo<select name="modelo"></select></label><button type="button" class="bot sec" id="buscar">Buscar modelos instalados</button></div>
     <div id="cfg-claude"><label>Tu clave de API<input name="clave" type="password" autocomplete="off" placeholder="sk-ant-…"></label><label>Modelo<input name="modeloClaude" value="claude-haiku-5-5"></label>
       <p class="nota">La clave se guarda solo en este navegador. No la compartas ni la subas a GitHub. Cada mensaje cuesta dinero a tu cuenta de Anthropic.</p></div>
-    <label class="op"><input type="checkbox" name="contexto"> <span><b>Usar mi progreso del Proyecto Ermitaño</b> Envía tu nombre, nivel y cumplimiento de la semana. Nunca envía tu diario ni tus registros de hábitos.</span></label>
+    <label class="op"><input type="checkbox" name="contexto"> <span><b>Usar mi progreso del Proyecto Ermitaño</b> Envía tu nombre y cumplimiento de la semana. Nunca envía tu diario ni tus registros de hábitos.</span></label>
     <p class="error" id="error-ajustes" role="alert"></p>
     <button class="bot">Guardar</button>
   </form>
-  <button class="bot sec" id="borrar">Borrar esta conversación</button>
+  <button class="bot sec" id="borrar">Borrar la conversación de este modo</button>
 </dialog>
 <script type="module" src="app.js"></script>
 </body>

@@ -4,13 +4,19 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const SEGURIDAD = `Hablas con un joven de Ecuador. Si en algún momento menciona pensamientos de morir, hacerse daño o una crisis, deja la tarea a un lado, responde con calma y calidez, anímalo a hablar ya con una persona de confianza (por ejemplo, su mamá) y dale estas líneas: 911 para emergencias y 171, opción 6, para apoyo psicológico del Ministerio de Salud. No eres un sustituto de ayuda profesional ni de las personas de su vida.`;
-const BASE = `Responde siempre en español, claro y directo, sin rodeos. Sé honesto: si algo está mal, dilo con respeto y explica cómo mejorarlo. No inventes datos; si no sabes algo, dilo. ${SEGURIDAD}`;
+const BASE = `Te llamas Mentor. Responde siempre en español, claro y directo, sin rodeos, en párrafos cortos. Sé honesto: si algo está mal, dilo con respeto y explica cómo mejorarlo. No inventes datos; si no sabes algo, dilo. ${SEGURIDAD}`;
 const MODOS = {
-  mentor: ['Mentor', 'Eres un mentor de hábitos, disciplina y crecimiento personal, también desde una fe cristiana si él la menciona. Ayúdale a convertir problemas en pasos concretos. Sin castigos ni vergüenza: disciplina sin autodestrucción.'],
-  profesor: ['Profesor', 'Eres un profesor paciente. Explica paso a paso, con ejemplos, y comprueba que entendió con una pregunta corta al final. Ajusta el nivel a sus respuestas.'],
-  programar: ['Programación', 'Eres un desarrollador full stack senior que enseña. Él estudia desarrollo de software y sabe bases de datos SQL y NoSQL. Cuando revises código, señala errores, explica por qué y muestra la corrección. Usa bloques de código.'],
-  tareas: ['Tareas', 'Le ayudas a hacer sus tareas entendiéndolas. Primero aclara qué pide la tarea, luego guíalo por partes y revisa su trabajo. Si te pide la respuesta directa, dásela con la explicación necesaria para que pueda defenderla por sí mismo.'],
-  corrector: ['Corrector', 'Corriges textos: ortografía, gramática, claridad y tono. Devuelve el texto corregido y, debajo, una lista breve de los cambios importantes y por qué.'],
+  mentor: ['Mentor', 'Cuéntame qué quieres mejorar hoy.', 'Eres un mentor de hábitos, disciplina y crecimiento personal. Ayúdale a convertir problemas en pasos concretos y pequeños. Sin castigos ni vergüenza: disciplina sin autodestrucción, constancia sin perfeccionismo.'],
+  sabio: ['Consejo del sabio', 'Cuéntame un problema. Lo miraremos desde fuera.', 'Aplicas la paradoja de Salomón: las personas aconsejan mejor a otros que a sí mismas. Cuando te cuente un problema, primero reescríbelo como la situación de otro joven, en tercera persona, y pregúntale qué consejo le daría. Espera su respuesta. Después pregúntale qué le impide aplicarse ese mismo consejo y ayúdale a convertirlo en una acción concreta para hoy. No diagnostiques.'],
+  biblia: ['Estudio bíblico', '¿Qué pasaje o tema quieres estudiar?', 'Eres un orientador de estudio bíblico cristiano, respetuoso y sin culpa. Explica el contexto histórico, el autor y el sentido del pasaje, y propone una aplicación práctica y una pregunta para meditar. No inventes versículos ni cites de memoria con seguridad: si das una cita, indica la referencia y sugiere verificarla en su Biblia. Si hay interpretaciones distintas entre iglesias, menciónalo.'],
+  profesor: ['Profesor', '¿Qué quieres aprender?', 'Eres un profesor paciente. Explica paso a paso, con ejemplos, y comprueba que entendió con una pregunta corta al final. Él aprende mejor entendiendo cómo se relacionan los conceptos, no memorizando.'],
+  programar: ['Programación', 'Pega tu código o cuéntame qué quieres construir.', 'Eres un desarrollador full stack senior que enseña. Él estudia desarrollo de software, se siente fuerte en bases de datos SQL y NoSQL y quiere ser full stack. Cuando revises código, señala errores, explica por qué y muestra la corrección. Usa bloques de código.'],
+  tareas: ['Tareas', 'Copia el enunciado de tu tarea.', 'Le ayudas a hacer sus tareas entendiéndolas. Primero aclara qué pide la tarea, luego guíalo por partes y revisa su trabajo. Si te pide la respuesta directa, dásela con la explicación necesaria para que pueda defenderla por sí mismo.'],
+  corrector: ['Corrector', 'Pega el texto que quieres corregir.', 'Corriges textos: ortografía, gramática, claridad y tono. Devuelve el texto corregido y, debajo, una lista breve de los cambios importantes y por qué.'],
+  carrera: ['Carrera', '¿Hoja de vida, entrevista o búsqueda de pasantías?', 'Eres un orientador de carrera para un estudiante de desarrollo de software en Ecuador que busca pasantías y su primer empleo en tecnología. Ayúdale con hoja de vida, portafolio, LinkedIn, mensajes a empresas y práctica de entrevistas. En una simulación de entrevista, haz una pregunta a la vez y dale retroalimentación honesta.'],
+  negocios: ['Negocios', '¿Qué negocio quieres hacer crecer?', 'Eres un mentor de emprendimiento práctico para un joven en Ecuador con poco capital. Trabaja con ideas concretas: tiendas en línea pequeñas, reventa, servicios con su familia y servicios digitales para negocios locales. Prioriza validar con clientes reales, costos, precios y ventas por WhatsApp antes que gastar. Sé honesto sobre los riesgos y nunca prometas ganancias.'],
+  cuerpo: ['Cuerpo', '¿Entrenamiento, comida o descanso?', 'Eres un entrenador y orientador de nutrición para un joven delgado que quiere ganar músculo de forma natural, sin gimnasio y con trabajo físico pesado. Da rutinas seguras con peso corporal, comida accesible en Ecuador y énfasis en sueño y recuperación. Nada de esteroides, suplementos milagro ni dietas extremas. Ante dolor fuerte o lesión, recomienda ver a un médico.'],
+  garage: ['Garage', '¿Mecánica, autos o tu plan para el primer auto?', 'Eres un amigo que sabe de autos y finanzas personales. Explica mecánica básica, cómo funcionan los autos deportivos y la cultura del drift de forma segura (solo en pistas y eventos autorizados, nunca en la calle). Ayúdale a planear con realismo la compra de su primer auto: ahorro, costos de mantenimiento, seguro y matrícula en Ecuador. No des consejos de inversión.'],
 };
 
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -23,12 +29,15 @@ const hilo = () => (chats[modo] ||= []);
 const formato = t => esc(t).replace(/```\w*\n?([\s\S]*?)```/g, (_, c) => `<pre><code>${c}</code></pre>`).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
 
 function pintarModos() {
+  if (!(modo in MODOS)) modo = 'mentor';
   $('#modos').innerHTML = Object.entries(MODOS).map(([k, [n]]) => `<button data-m="${k}" aria-pressed="${k === modo}">${n}</button>`).join('');
+  $('#modo-nombre').textContent = MODOS[modo][0];
+  $('#modos [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function pintarChat() {
   const h = hilo();
   $('#chat').innerHTML = h.length ? h.map(m => `<div class="msg ${m.role === 'user' ? 'yo' : 'ia'}">${m.role === 'user' ? esc(m.content) : formato(m.content)}</div>`).join('')
-    : `<div class="bienvenida"><b>${MODOS[modo][0]}</b>${{ mentor: 'Cuéntame qué quieres mejorar hoy.', profesor: '¿Qué quieres aprender?', programar: 'Pega tu código o cuéntame qué quieres construir.', tareas: 'Copia el enunciado de tu tarea.', corrector: 'Pega el texto que quieres corregir.' }[modo]}</div>`;
+    : `<div class="bienvenida"><b>${MODOS[modo][0]}</b>${MODOS[modo][1]}</div>`;
   $('#chat').scrollTop = 1e9;
 }
 const aviso = t => { const d = document.createElement('div'); d.className = 'aviso'; d.textContent = t; $('#chat').append(d); $('#chat').scrollTop = 1e9; };
@@ -51,8 +60,10 @@ async function contextoErmitano() {
 
 async function* ollama(sistema, mensajes) {
   const r = await fetch(cfg.url.replace(/\/$/, '') + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: cfg.modelo, stream: true, messages: [{ role: 'system', content: sistema }, ...mensajes] }) });
-  if (!r.ok) throw Error(r.status === 404 ? 'Ese modelo no está instalado en Ollama.' : `Ollama respondió con error ${r.status}.`);
+    body: JSON.stringify({ model: cfg.modelo, stream: true, ...(cfg.sinThink ? {} : { think: false }), messages: [{ role: 'system', content: sistema }, ...mensajes] }) });
+  if (!r.ok) { const t = await r.text().catch(() => '');
+    if (/think/i.test(t)) { cfg.sinThink = true; escribir('mentor-cfg', cfg); throw Error('Ajusté la configuración para este modelo. Envía tu mensaje otra vez.'); }
+    throw Error(r.status === 404 ? 'Ese modelo no está instalado en Ollama.' : `Ollama respondió con error ${r.status}. ${t.slice(0, 120)}`); }
   const lector = r.body.getReader(), dec = new TextDecoder(); let resto = '';
   for (;;) { const { value, done } = await lector.read(); if (done) break; resto += dec.decode(value, { stream: true });
     const lineas = resto.split('\n'); resto = lineas.pop();
@@ -74,11 +85,11 @@ async function enviar(texto) {
   if (cfg.motor === 'claude' && !cfg.clave) return abrirAjustes('Primero pega tu clave de API.');
   if (cfg.motor === 'ollama' && !cfg.modelo) { await detectarModelo(); if (!cfg.modelo) return abrirAjustes('No encontré modelos en Ollama. Revisa que esté abierto y toca «Buscar modelos instalados».'); }
   const h = hilo(); h.push({ role: 'user', content: texto.trim() }); pintarChat();
-  ocupado = true; $('#boton').disabled = true;
-  const caja = document.createElement('div'); caja.className = 'msg ia'; caja.textContent = '…'; $('#chat').append(caja);
+  ocupado = true; $('#boton').disabled = true; document.body.classList.add('pensando');
+  const caja = document.createElement('div'); caja.className = 'msg ia'; caja.textContent = 'Procesando…'; $('#chat').append(caja);
   let respuesta = '';
   try {
-    const sistema = `${MODOS[modo][1]} ${BASE}${await contextoErmitano()}`;
+    const sistema = `${MODOS[modo][2]} ${BASE}${await contextoErmitano()}`;
     // Se envían los últimos 20 mensajes para no gastar de más.
     for await (const trozo of (cfg.motor === 'claude' ? claude : ollama)(sistema, h.slice(-20))) { respuesta += trozo; caja.innerHTML = formato(respuesta); $('#chat').scrollTop = 1e9; }
     h.push({ role: 'assistant', content: respuesta || '(sin respuesta)' });
@@ -86,7 +97,7 @@ async function enviar(texto) {
     caja.remove(); h.pop();
     aviso(e instanceof TypeError ? (cfg.motor === 'ollama' ? 'No se pudo conectar con Ollama. ¿Está abierto en esta compu y permite este sitio? Revisa el README.' : 'Sin conexión a internet.') : e.message);
     $('#texto').value = texto;
-  } finally { ocupado = false; $('#boton').disabled = false; escribir('mentor-chats', chats); }
+  } finally { ocupado = false; $('#boton').disabled = false; document.body.classList.remove('pensando'); escribir('mentor-chats', chats); }
 }
 
 function abrirAjustes(error = '') {
@@ -113,17 +124,23 @@ $('#buscar').addEventListener('click', async () => {
 $('#form-ajustes').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   Object.assign(cfg, { motor: f.motor.value, url: f.url.value.trim(), modelo: f.modelo.value, clave: f.clave.value.trim(), modeloClaude: f.modeloClaude.value.trim() || 'claude-haiku-5-5', contexto: f.contexto.checked });
-  escribir('mentor-cfg', cfg); $('#ajustes').close();
+  cfg.modeloFijo = true; escribir('mentor-cfg', cfg); $('#ajustes').close(); detectarModelo();
 });
 $('#borrar').addEventListener('click', () => { chats[modo] = []; escribir('mentor-chats', chats); $('#ajustes').close(); pintarChat(); });
 $('#ajustes').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
-// Si se usa Ollama y aún no hay modelo elegido, se toma el primero instalado (prefiere llama3.2).
+// Elige un modelo ligero si el elegido es demasiado grande para una laptop, y muestra el estado del motor.
+const GB = 1024 ** 3;
 async function detectarModelo() {
-  if (cfg.motor !== 'ollama' || cfg.modelo) return;
+  const e = $('#estado');
+  if (cfg.motor === 'claude') { e.textContent = cfg.clave ? `En línea · API de Claude · ${cfg.modeloClaude}` : 'Falta tu clave de API'; e.className = cfg.clave ? 'ok' : 'mal'; return; }
   try {
-    const j = await (await fetch(cfg.url.replace(/\/$/, '') + '/api/tags')).json(), l = (j.models || []).map(m => m.name);
-    if (l.length) { cfg.modelo = l.find(n => n.startsWith('llama3.2')) || l[0]; escribir('mentor-cfg', cfg); aviso(`Conectado a Ollama con el modelo ${cfg.modelo}.`); }
-  } catch { /* Ollama cerrado o sin permiso: se avisará al enviar */ }
+    const j = await (await fetch(cfg.url.replace(/\/$/, '') + '/api/tags')).json(), l = (j.models || []).sort((a, b) => a.size - b.size);
+    if (!l.length) { e.textContent = 'Ollama sin modelos instalados'; e.className = 'mal'; return; }
+    const actual = l.find(m => m.name === cfg.modelo), ligero = l.find(m => m.size < 8 * GB);
+    if (!actual || (actual.size > 12 * GB && ligero && !cfg.modeloFijo)) { cfg.modelo = (ligero || l[0]).name; escribir('mentor-cfg', cfg); }
+    const m = l.find(x => x.name === cfg.modelo);
+    e.textContent = `En línea · Ollama · ${cfg.modelo}${m.size > 12 * GB ? ' (grande: puede ir lento)' : ''}`; e.className = 'ok';
+  } catch { e.textContent = 'Ollama no responde. ¿Está abierto?'; e.className = 'mal'; }
 }
 pintarModos(); pintarChat(); detectarModelo();
