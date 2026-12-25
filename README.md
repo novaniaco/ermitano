@@ -30,6 +30,22 @@ El código quedará público, pero tus registros no: nunca salen del teléfono. 
 
 Al publicar cambios, sube el número de `VERSION` en `sw.js`.
 
+## Mentor IA (`asistente/`)
+
+Asistente de conversación con cinco modos: Mentor, Profesor, Programación, Tareas y Corrector. Se abre desde Ajustes → Abrir Mentor, o en `/ermitano/asistente/`. Puede usar dos motores:
+
+**Ollama en tu PC (gratis).** Instala un modelo, por ejemplo `ollama pull llama3.2`. Para que la página pueda hablar con Ollama, ciérralo y en PowerShell ejecuta una sola vez:
+
+```
+setx OLLAMA_ORIGINS "https://novaniaco.github.io"
+```
+
+Vuelve a abrir Ollama. En Mentor → ⚙ elige Ollama, toca «Buscar modelos instalados» y guarda. Solo funciona en la compu donde corre Ollama.
+
+**API de Claude (de pago, funciona en el celular).** Crea una clave en console.anthropic.com, recarga saldo y pégala en Mentor → ⚙. La clave se guarda solo en ese navegador: nunca la pongas en el código ni en GitHub.
+
+Opcionalmente puede usar tu nombre y tu cumplimiento semanal del Proyecto Ermitaño. Nunca envía tu diario ni tus registros de hábitos.
+
 ## Fases
 
 - [x] 1. Arquitectura

@@ -1,6 +1,6 @@
 // Guarda la app completa al instalarla para abrirla sin conexión.
 // Al publicar cambios, sube el número de VERSION: los teléfonos descargarán todo de nuevo.
-const VERSION = 'ermitano-v3';
+const VERSION = 'ermitano-v4';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'fonts/texto.woff2', 'fonts/sistema-500.woff2', 'fonts/sistema-700.woff2', 'fonts/legible-400.woff2', 'fonts/legible-700.woff2', 'fonts/redonda.woff2', 'icons/icono-192.png', 'icons/icono-512.png',
   'js/app.js', 'js/core/db.js', 'js/core/estado.js', 'js/core/fechas.js', 'js/core/seguridad.js', 'js/core/ui.js',
   'js/core/calculo.js', 'js/core/sistema.js', 'js/core/tema.js', 'js/core/logo.js', 'js/data/estudio.js', 'js/data/motivacion.js', 'js/data/preguntas.js', 'js/views/sistema.js', 'js/core/graficas.js', 'js/acciones/cuerpo.js', 'js/acciones/habitos.js',
