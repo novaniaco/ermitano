@@ -72,7 +72,7 @@ async function* claude(sistema, mensajes) {
 async function enviar(texto) {
   if (ocupado || !texto.trim()) return;
   if (cfg.motor === 'claude' && !cfg.clave) return abrirAjustes('Primero pega tu clave de API.');
-  if (cfg.motor === 'ollama' && !cfg.modelo) return abrirAjustes('Primero elige un modelo de Ollama.');
+  if (cfg.motor === 'ollama' && !cfg.modelo) { await detectarModelo(); if (!cfg.modelo) return abrirAjustes('No encontré modelos en Ollama. Revisa que esté abierto y toca «Buscar modelos instalados».'); }
   const h = hilo(); h.push({ role: 'user', content: texto.trim() }); pintarChat();
   ocupado = true; $('#boton').disabled = true;
   const caja = document.createElement('div'); caja.className = 'msg ia'; caja.textContent = '…'; $('#chat').append(caja);
@@ -118,4 +118,12 @@ $('#form-ajustes').addEventListener('submit', e => {
 $('#borrar').addEventListener('click', () => { chats[modo] = []; escribir('mentor-chats', chats); $('#ajustes').close(); pintarChat(); });
 $('#ajustes').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
-pintarModos(); pintarChat();
+// Si se usa Ollama y aún no hay modelo elegido, se toma el primero instalado (prefiere llama3.2).
+async function detectarModelo() {
+  if (cfg.motor !== 'ollama' || cfg.modelo) return;
+  try {
+    const j = await (await fetch(cfg.url.replace(/\/$/, '') + '/api/tags')).json(), l = (j.models || []).map(m => m.name);
+    if (l.length) { cfg.modelo = l.find(n => n.startsWith('llama3.2')) || l[0]; escribir('mentor-cfg', cfg); aviso(`Conectado a Ollama con el modelo ${cfg.modelo}.`); }
+  } catch { /* Ollama cerrado o sin permiso: se avisará al enviar */ }
+}
+pintarModos(); pintarChat(); detectarModelo();
