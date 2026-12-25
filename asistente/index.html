@@ -36,6 +36,8 @@
     <div id="cfg-ollama"><label>Dirección de Ollama<input name="url" value="http://localhost:11434"></label><label>Modelo<select name="modelo"></select></label><button type="button" class="bot sec" id="buscar">Buscar modelos instalados</button></div>
     <div id="cfg-claude"><label>Tu clave de API<input name="clave" type="password" autocomplete="off" placeholder="sk-ant-…"></label><label>Modelo<input name="modeloClaude" value="claude-haiku-5-5"></label>
       <p class="nota">La clave se guarda solo en este navegador. No la compartas ni la subas a GitHub. Cada mensaje cuesta dinero a tu cuenta de Anthropic.</p></div>
+    <label>Sobre mí: lo que Mentor debe saber de ti<textarea name="perfil" rows="6" placeholder="Ejemplo: tengo 18 años, estudio desarrollo de software, me gustan los autos…"></textarea></label>
+    <p class="nota">Se usa en todos los modos y se guarda solo en este navegador. No escribas contraseñas ni datos privados.</p>
     <label class="op"><input type="checkbox" name="contexto"> <span><b>Usar mi progreso del Proyecto Ermitaño</b> Envía tu nombre y cumplimiento de la semana. Nunca envía tu diario ni tus registros de hábitos.</span></label>
     <p class="error" id="error-ajustes" role="alert"></p>
     <button class="bot">Guardar</button>

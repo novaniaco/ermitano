@@ -21,7 +21,8 @@ const MODOS = {
 
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
-const cfg = leer('mentor-cfg', { motor: 'ollama', url: 'http://localhost:11434', modelo: '', clave: '', modeloClaude: 'claude-haiku-5-5', contexto: false });
+// El perfil lo escribe cada usuario en Ajustes y se guarda solo en su navegador. Nunca va en el código.
+const cfg = { perfil: '', ...leer('mentor-cfg', { motor: 'ollama', url: 'http://localhost:11434', modelo: '', clave: '', modeloClaude: 'claude-haiku-5-5', contexto: false }) };
 let modo = leer('mentor-modo', 'mentor'), chats = leer('mentor-chats', {}), ocupado = false;
 const hilo = () => (chats[modo] ||= []);
 
@@ -89,7 +90,7 @@ async function enviar(texto) {
   const caja = document.createElement('div'); caja.className = 'msg ia'; caja.textContent = 'Procesando…'; $('#chat').append(caja);
   let respuesta = '';
   try {
-    const sistema = `${MODOS[modo][2]} ${BASE}${await contextoErmitano()}`;
+    const sistema = `${MODOS[modo][2]} ${BASE}${cfg.perfil.trim() ? `\n\nLo que el usuario cuenta de sí mismo (úsalo cuando ayude, sin repetirlo):\n${cfg.perfil.trim()}` : ''}${await contextoErmitano()}`;
     // Se envían los últimos 20 mensajes para no gastar de más.
     for await (const trozo of (cfg.motor === 'claude' ? claude : ollama)(sistema, h.slice(-20))) { respuesta += trozo; caja.innerHTML = formato(respuesta); $('#chat').scrollTop = 1e9; }
     h.push({ role: 'assistant', content: respuesta || '(sin respuesta)' });
@@ -102,7 +103,7 @@ async function enviar(texto) {
 
 function abrirAjustes(error = '') {
   const f = $('#form-ajustes');
-  f.motor.value = cfg.motor; f.url.value = cfg.url; f.clave.value = cfg.clave; f.modeloClaude.value = cfg.modeloClaude; f.contexto.checked = cfg.contexto;
+  f.motor.value = cfg.motor; f.url.value = cfg.url; f.clave.value = cfg.clave; f.modeloClaude.value = cfg.modeloClaude; f.contexto.checked = cfg.contexto; f.perfil.value = cfg.perfil;
   f.modelo.innerHTML = cfg.modelo ? `<option>${esc(cfg.modelo)}</option>` : '<option value="">Toca «Buscar modelos instalados»</option>';
   $('#error-ajustes').textContent = error; mostrarMotor(); $('#ajustes').showModal();
 }
@@ -123,7 +124,7 @@ $('#buscar').addEventListener('click', async () => {
 });
 $('#form-ajustes').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
-  Object.assign(cfg, { motor: f.motor.value, url: f.url.value.trim(), modelo: f.modelo.value, clave: f.clave.value.trim(), modeloClaude: f.modeloClaude.value.trim() || 'claude-haiku-5-5', contexto: f.contexto.checked });
+  Object.assign(cfg, { motor: f.motor.value, url: f.url.value.trim(), modelo: f.modelo.value, clave: f.clave.value.trim(), modeloClaude: f.modeloClaude.value.trim() || 'claude-haiku-5-5', contexto: f.contexto.checked, perfil: f.perfil.value.slice(0, 2000) });
   cfg.modeloFijo = true; escribir('mentor-cfg', cfg); $('#ajustes').close(); detectarModelo();
 });
 $('#borrar').addEventListener('click', () => { chats[modo] = []; escribir('mentor-chats', chats); $('#ajustes').close(); pintarChat(); });
